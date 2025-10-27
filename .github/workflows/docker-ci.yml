@@ -19,33 +19,36 @@ jobs:
       contents: read
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    - name: Checkout repository
+    uses: actions/checkout@v4
 
-      # 1. ĐĂNG NHẬP VÀO DOCKER HUB
-      - name: Log in to Docker Hub
+  # 1. ĐĂNG NHẬP VÀO DOCKER HUB
+        - name: Log in to Docker Hub
         uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          # Sử dụng Secrets của Docker Hub
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+    with:
+      registry: ${{ env.REGISTRY }}
+      username: ${{ secrets.DOCKER_USERNAME }}
+      password: ${{ secrets.DOCKER_PASSWORD }}
 
-      - name: Extract metadata (tags, labels) for Docker
+  # 2. TRÍCH XUẤT METADATA (ĐÃ SỬA LỖI PARSE)
+        - name: Extract metadata (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.IMAGE_NAME }} # Sử dụng tên image Docker Hub
-          tags: |
-            type=raw,value=latest,enable={{isSourceBranch('main')}}
-            type=sha
+    uses: docker/metadata-action@v5
+    with:
+      images: ${{ env.IMAGE_NAME }}
+      tags: |
+        # FIX: Sử dụng cú pháp GitHub Expression để gán tag 'latest' chỉ cho branch 'main'
+        type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', 'main') }}
+        type=sha # Tag bằng mã SHA commit
 
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            VITE_API_URL=${{ secrets.ONRENDER_API_URL }}
+  # 3. BUILD VÀ PUSH (ĐÃ SỬA docker/build-push-action)
+    - name: Build and push Docker image
+    uses: docker/build-push-action@v5
+    with:
+      context: .
+      push: true
+      tags: ${{ steps.meta.outputs.tags }}
+      labels: ${{ steps.meta.outputs.labels }}
+      # Truyền biến API URL vào Docker build
+      build-args: |
+        VITE_API_URL=${{ secrets.ONRENDER_API_URL }}
