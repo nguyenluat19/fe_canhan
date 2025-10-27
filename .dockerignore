@@ -1,0 +1,15 @@
+# Các thư mục và tệp lớn không cần thiết cho final image
+node_modules
+npm-debug.log
+yarn-error.log
+.git
+.gitignore
+.env
+.DS_Store
+
+# Loại bỏ thư mục build/dist cục bộ nếu có, để tránh nhầm lẫn
+build
+dist
+
+# Tùy chọn: nếu bạn dùng VS Code
+.vscode
